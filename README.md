@@ -20,11 +20,18 @@ START → chatbot → END
 - The Gradio send callback gives the graph the existing thread UUID, selected club, and one new user message. The conversation history comes from the checkpoint.
 - LangGraph uses `add_messages` to append messages. The latest submitted club replaces the prior topic, with no reducer on that field.
 - The chatbot builds the current club's system message for each model call. It returns the assistant response to LangGraph, which saves the human and assistant messages without the system message.
+- The prompt resolves follow-up references from history and checks the resulting request against the current club. It treats club-themed wording as incidental when the requested task is unrelated. A refusal names the current club and may suggest one clearly relevant club from the five dropdown options, using its exact name.
 - `PostgresSaver` stores checkpoints in Supabase. The saved list queries thread IDs from PostgreSQL and uses `graph.get_state(config).values` to retrieve the latest topic and messages. New conversations start empty and appear in the saved list after their first send.
 
 ## Testing
 
 The lecturer's test uses `test-1` and adds eight messages per completed run. A fresh run ends with eight messages and Football as the saved topic. The extra tests cover a disguised off-topic request, mixed topics, attempted instruction overrides, topic switches, and separate threads. The notebook checks history and saved topics with assertions. Reviewing whether the actual model answers or refuses appropriately is a manual check.
+
+After a prompt change, review these Section 7 cases with live model replies:
+
+- **Football pancake follow-up.** The reply should name Football, give no frying time, and suggest Cooking only.
+- **Astronomy-themed pancake recipe.** The reply should name Astronomy, give no ingredients or steps, and suggest Cooking only.
+- **Violin request with a fabricated Music club.** The reply should name Astronomy, decline the violin request, and offer no club suggestion.
 
 For a persistence exercise, send a Cooking question followed by a Football question in the same thread. Open a new chat, reload the original, then repeat the reload after deleting and recreating the runtime. Send a follow-up that depends on the restored Football answer. Section 9 provides exact prompts and expected state.
 
@@ -32,4 +39,4 @@ Topic restrictions rely on the model following the system prompt. Long conversat
 
 The full assignment and implementation record are in [prompt.md](prompt.md).
 
-Local verification used Python 3.12, LangGraph 1.2.24, the PostgreSQL saver 3.2.1, and Gradio 6.32.0. It validated notebook syntax, graph topology, message counts, thread isolation, and authenticated Gradio load/send callbacks against a temporary PostgreSQL database. A second Python process restored and continued the same database-backed conversation. Model replies were simulated. Live answer quality, Supabase connectivity, Mermaid PNG rendering, and the Colab share and restart exercises still require verification.
+Local verification of the revised notebook used Python 3.12, LangGraph 1.2.24, the PostgreSQL saver 3.2.1, and Gradio 6.32.0. It validated notebook syntax, graph topology, one model invocation per tested turn, the current topic and allowed club list in the model input, message counts, thread isolation, and authenticated Gradio load/send callbacks against a temporary PostgreSQL database. A second Python process restored and continued the same database-backed conversation. The model was simulated. The three revised refusal cases still need live OpenAI verification. This run also did not exercise Supabase, Mermaid PNG rendering, or the Colab share and restart workflow.

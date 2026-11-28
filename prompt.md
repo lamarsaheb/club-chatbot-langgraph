@@ -147,3 +147,9 @@ Keep the implementation understandable for an Industrial Engineering and Managem
 - The saved-conversation dropdown reads conversation IDs from the PostgreSQL checkpoint table. Labels and restored messages come from the graph's latest saved state. A topic change is persisted with the next submitted message.
 - The Gradio share link uses password authentication. The launch cell accepts the password through a hidden input.
 - The notebook includes structural assertions, expected live answer behavior, and a complete Colab runtime restart exercise.
+
+### Topic enforcement revision
+
+Live runs reported a pancake follow-up answered in Football, a pancake recipe given in Astronomy, and suggestions for clubs outside the dropdown. The notebook retains the assignment's system-message template and adds explicit rules and examples for those cases. Each turn resolves references using history, then applies the current club to the actual request. The prompt declines off-topic portions without providing hints or partial instructions. Club suggestions use the exact names from the same list as the dropdown. The model should omit a suggestion when none fits.
+
+The lecturer's four-turn sequence and fixed thread ID remain the same. The edge-case suite now also checks a request that tries to introduce a nonexistent Music club. The graph still has one chatbot node and one model call per submitted message.
